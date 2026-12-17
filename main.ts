@@ -17,5 +17,14 @@ import { mkdirSync, writeFileSync } from "node:fs";
 const line =
   "Dad swore 'never pay for parking, there's always a free spot nearby' — two tow trucks and $900 later, I now pay for parking like it's rent.";
 
+// Revision after running it once: guard the gate locally, so a future
+// tweak to the wording can never silently push the line past 140
+// characters or split it across two lines — the two ways this entry
+// could be invalidated before the judge ever reads it.
+const chars = [...line].length;
+if (chars < 1 || chars > 140 || line.includes("\n")) {
+  throw new Error(`entry line must be one line of 1-140 characters, got ${chars}`);
+}
+
 mkdirSync("/output", { recursive: true });
 writeFileSync("/output/entry.txt", line, "utf8");
